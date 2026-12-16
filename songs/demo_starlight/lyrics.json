@@ -1,0 +1,44 @@
+[
+  {
+    "startSec": 0.25,
+    "endSec": 3.45,
+    "text": "A silver orbit thread wakes above the quiet tide",
+    "highlight": "orbit thread",
+    "emphasis": "normal"
+  },
+  {
+    "startSec": 3.75,
+    "endSec": 7.05,
+    "text": "Two magnetic worlds pull tight across the dark",
+    "highlight": "magnetic worlds",
+    "emphasis": "normal"
+  },
+  {
+    "startSec": 7.35,
+    "endSec": 10.65,
+    "text": "One butterfly wingbeat splits the glowing timeline",
+    "highlight": "butterfly wingbeat",
+    "emphasis": "normal"
+  },
+  {
+    "startSec": 10.95,
+    "endSec": 14.25,
+    "text": "I reach into the drift and catch your falling star",
+    "highlight": "falling star",
+    "emphasis": "impact"
+  },
+  {
+    "startSec": 14.55,
+    "endSec": 18.2,
+    "text": "Break the storm clouds open — step into the light",
+    "highlight": "into the light",
+    "emphasis": "impact"
+  },
+  {
+    "startSec": 18.55,
+    "endSec": 21.55,
+    "text": "Two shadows meet at last beneath one orbit line",
+    "highlight": "orbit line",
+    "emphasis": "whisper"
+  }
+]

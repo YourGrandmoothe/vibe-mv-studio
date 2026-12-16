@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "@engine/*": ["src/engine/*"],
+      "@primitives/*": ["src/primitives/*"],
+      "@presets/*": ["src/presets/*"],
+      "@ui/*": ["src/ui/*"],
+      "@songs/*": ["songs/*"]
+    }
+  },
+  "include": ["src", "songs", "remotion.config.ts"]
+}

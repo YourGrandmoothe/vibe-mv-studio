@@ -1,0 +1,1 @@
+../../../skills/vibe-mv-director/SKILL.md

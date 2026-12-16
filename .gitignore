@@ -1,0 +1,27 @@
+# Dependencies & caches
+node_modules/
+package-lock.json
+.remotion/
+.cache/
+.DS_Store
+*.log
+
+# Render outputs & audio binaries (never commit raw audio or videos)
+songs/*/renders/
+songs/*/audio/
+public/audio/
+public/audio/*/original*
+*.mp3
+*.m4a
+*.mp4
+*.wav
+*.flac
+*.ogg
+*.aac
+*.mov
+*.webm
+
+# Allow lightweight README showcase assets
+!docs/assets/
+!docs/assets/*.png
+!docs/assets/*.webp
