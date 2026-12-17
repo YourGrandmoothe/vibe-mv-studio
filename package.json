@@ -1,7 +1,7 @@
 {
   "name": "vibe-mv-studio",
   "version": "1.0.0",
-  "description": "AI-Native 1080p60 pixel-art lyric MV studio built on Remotion with 5 deterministic director quality gates, reusable 320x180 pixel primitives, and JSON-first Agent CLI.",
+  "description": "An Agent Skill and a small local Remotion template for 1080p60 pixel music videos.",
   "homepage": "https://github.com/kkkhs/vibe-mv-studio#readme",
   "repository": {
     "type": "git",
@@ -21,24 +21,16 @@
     "creative-coding",
     "1080p60"
   ],
-  "bin": {
-    "vibe-mv": "./bin/vibe-mv.mjs"
-  },
   "engines": {
     "node": ">=18.18.0"
   },
   "scripts": {
-    "doctor": "node bin/vibe-mv.mjs doctor",
-    "init": "node bin/vibe-mv.mjs init",
-    "align": "node bin/vibe-mv.mjs align",
-    "audit": "node bin/vibe-mv.mjs audit",
-    "preview": "node bin/vibe-mv.mjs preview",
-    "render": "node bin/vibe-mv.mjs render",
-    "cover": "node bin/vibe-mv.mjs cover",
     "studio": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit",
-    "gen:demo-beat": "python3 scripts/gen_demo_beat.py --song demo_starlight",
-    "render:demo": "python3 scripts/gen_demo_beat.py --song demo_starlight && node bin/vibe-mv.mjs render --song demo_starlight"
+    "audit": "node scripts/audit_storyboard.mjs",
+    "cover": "node scripts/make_cover.mjs",
+    "demo:beat": "python3 scripts/gen_demo_beat.py --song demo_starlight",
+    "demo:render": "python3 scripts/gen_demo_beat.py --song demo_starlight && npx remotion render src/index.ts DemoStarlightMV songs/demo_starlight/renders/demo_starlight_1080p60.mp4 --codec=h264 --pixel-format=yuv420p --crf=16"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.240",

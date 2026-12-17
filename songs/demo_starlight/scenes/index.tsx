@@ -3,16 +3,14 @@ import { PixelCanvas } from '../../../src/engine/PixelCanvas';
 import { type PixelBuffer, type RGB, clamp, lerp, lerpRgb } from '../../../src/engine/pixelDraw';
 import type { SceneRenderProps } from '../../../src/engine/types';
 import {
-  drawCoupleSilhouette,
   drawDestinyThread,
   drawMagneticArc,
   drawOceanShimmer,
   drawPixelButterfly,
-  drawPortraitSilhouette,
   drawReachingHandCloseup,
   drawStarfieldAurora,
 } from '../../../src/primitives';
-import { CassetteEndingCard } from '../../../src/ui';
+import { DEFAULT_CHARACTER, drawDetailedCharacter } from '../../../src/engine/pixelCharacter';
 
 const CYAN: RGB = [56, 189, 248];
 const ROSE: RGB = [244, 114, 182];
@@ -72,19 +70,10 @@ function drawScene01OrbitRise(pb: PixelBuffer, props: SceneRenderProps): void {
     shimmerWidth: 52,
   });
 
-  // Dark pier ledge + lone back-facing silhouette gazing at the rising thread
+  // Dark pier ledge + lone character looking up at the rising thread
   pb.fillRect(0, 150, 320, 30, [6, 9, 18]);
   pb.drawLine(0, 150, 320, 150, CYAN, 0.35);
-  drawPortraitSilhouette(pb, {
-    cx: 158,
-    baseY: 160,
-    scale: 1.05,
-    facing: 'back',
-    bodyColor: [6, 9, 18],
-    rimLeft: CYAN,
-    rimRight: ROSE,
-    timeSec,
-  });
+  drawDetailedCharacter(pb, 158, 146, 1, DEFAULT_CHARACTER, 'look_up', props.frame);
 }
 
 function drawScene02TwinMagnets(pb: PixelBuffer, props: SceneRenderProps): void {
@@ -252,7 +241,7 @@ function drawScene04CatchStar(pb: PixelBuffer, props: SceneRenderProps): void {
     cy: liftY,
     openAmount: lerp(0.95, 0.45, sceneProgress),
     scale: 1.25,
-    handColor: [7, 10, 20],
+    handColor: [244, 187, 143],
     rimColor: GOLD,
   });
 }
@@ -362,18 +351,8 @@ function drawScene05CloudGate(pb: PixelBuffer, props: SceneRenderProps): void {
     seed: 502,
   });
 
-  // Back-facing lone silhouette stepping forward into the glowing threshold
-  const stepScale = lerp(0.62, 0.72, clamp(sceneProgress, 0, 1));
-  drawPortraitSilhouette(pb, {
-    cx,
-    baseY: floorY + 2,
-    scale: stepScale,
-    facing: 'back',
-    bodyColor: [10, 14, 28],
-    rimLeft: WHITE,
-    rimRight: GOLD,
-    timeSec,
-  });
+  // A lone character stepping forward into the glowing threshold
+  drawDetailedCharacter(pb, cx, floorY + 2, 1, DEFAULT_CHARACTER, 'walk', props.frame);
 
   // Organic billowing dark storm cloud banks parting left and right (varied puffs, golden-cyan lit rims)
   const shift = Math.round(sceneProgress * 34);
@@ -453,19 +432,12 @@ function drawScene06ReunionDome(pb: PixelBuffer, props: SceneRenderProps): void 
     shimmerWidth: 56,
   });
 
-  // Horizon pier & reunited couple silhouettes stepping closer
+  // Horizon pier & reunited travelers stepping closer
   pb.fillRect(0, 150, 320, 30, [6, 9, 18]);
   pb.drawLine(0, 150, 320, 150, ROSE, 0.35);
-  drawCoupleSilhouette(pb, {
-    cx: 160,
-    baseY: 158,
-    separation: lerp(54, 34, clamp(sceneProgress * 1.2, 0, 1)),
-    scale: 0.92,
-    bodyColor: [6, 9, 18],
-    leftRim: CYAN,
-    rightRim: ROSE,
-    timeSec,
-  });
+  const separation = lerp(54, 30, sceneProgress);
+  drawDetailedCharacter(pb, 160 - separation / 2, 146, 1, DEFAULT_CHARACTER, 'wave', props.frame);
+  drawDetailedCharacter(pb, 160 + separation / 2, 146, 1, { ...DEFAULT_CHARACTER, hairstyle: 'long', topStyle: 'coat', topColor: ROSE }, 'reach', props.frame, { facing: 'left' });
 }
 
 export function renderDemoStarlightScene(sceneId: string, props: SceneRenderProps): React.ReactNode {
@@ -496,19 +468,6 @@ export function renderDemoStarlightScene(sceneId: string, props: SceneRenderProp
           }
         }}
       />
-
-      {sceneId === 'scene06_reunion_dome' && (
-        <CassetteEndingCard
-          timeSec={props.timeSec}
-          fadeStartSec={20.4}
-          fadeDurationSec={0.65}
-          durationSec={props.storyboard.durationSec}
-          title={props.storyboard.title}
-          accentPrimary="#38BDF8"
-          accentSecondary="#F472B6"
-          footerLabel="END OF DEMO // VIBE-MV-STUDIO"
-        />
-      )}
     </div>
   );
 }

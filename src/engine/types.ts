@@ -150,6 +150,11 @@ export type SceneMood =
 export type SceneTransition = 'cut' | 'smooth' | 'flash' | 'glitch';
 
 export interface SceneSpec {
+  /** A single long lyric may extend a scene to 6.5 seconds. */
+  longLineException?: boolean;
+  /** Only for lyrics explicitly describing shadows or backlighting. */
+  allowSilhouette?: boolean;
+  characterAction?: string;
   id: string;
   index: number;
   title: string;
@@ -180,6 +185,9 @@ export interface KeyframePreset {
 }
 
 export interface StoryboardSpec {
+  qualityProfile?: 'v2' | 'v3';
+  castNotes?: string;
+  characterCast?: Record<string, import('./pixelCharacter').CharacterAppearance>;
   slug: string;
   compositionId: string;
   title: string;

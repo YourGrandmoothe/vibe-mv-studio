@@ -224,7 +224,7 @@ def extract_beats(samples: list[float], sr: int, bpm: float, source_name: str) -
     return {
         "bpm": round(bpm, 2),
         "durationSec": round(duration, 3),
-        "source": f"vibe-mv align ({source_name})",
+        "source": f"local audio alignment ({source_name})",
         "kicks": kicks,
         "snares": snares,
         "climaxRanges": climax_ranges,

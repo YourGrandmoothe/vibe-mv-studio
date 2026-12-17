@@ -3,6 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { Config } from '@remotion/cli/config';
 
+// Shared dependency directories may be read-only in isolated worktrees.
+Config.setCachingEnabled(false);
 Config.setVideoImageFormat('png');
 Config.setOverwriteOutput(true);
 Config.setPixelFormat('yuv420p');
