@@ -39,7 +39,10 @@ try {
   const exports = load(path.join(dir, 'storyboard.ts'));
   const board = Object.values(exports).find((v) => v && Array.isArray(v.scenes));
   if (!board) throw new Error('No exported storyboard found');
-  const v3 = args.includes('--v3') || board.qualityProfile === 'v3' || args.includes('--strict');
+  const v4 = args.includes('--v4') || board.qualityProfile === 'v4';
+  const shots = new Set(['extreme_wide','wide','medium','closeup','extreme_closeup','dutch_angle','over_shoulder','split_panel','empty_mood']);
+  let shotCount = 0, shotRun = 0, previousShot;
+  const v3 = v4 || args.includes('--v3') || board.qualityProfile === 'v3' || args.includes('--strict');
   const required = (value, label) => { if (typeof value !== 'string' || !value.trim()) fail(`${label} is required`); };
   required(board.coreMotif, 'coreMotif');
   if (v3) required(board.castNotes, 'castNotes');
@@ -72,9 +75,17 @@ try {
     if (Math.abs(scene.startSec - end) > 0.001) fail(`${label}: timeline gap or overlap`);
     const lines = (board.lyrics ?? []).filter((l) => l.startSec < scene.endSec - 0.001 && l.endSec > scene.startSec + 0.001);
     if (v3 && lines.length > 2) fail(`${label}: more than two lyric lines`);
-    const limit = v3 ? (scene.longLineException === true ? 6.5 : 4.8) : 7.5;
+    const breath = v4 && !lines.length && scene.longLineException === true && /纯乐器|前奏|间奏|桥段|尾奏|片尾|instrumental|intro|interlude|bridge|outro/i.test((scene.lyricAnchor ?? '') + ' ' + (scene.beatNote ?? ''));
+    if (v4) {
+      if (shots.has(scene.cameraShot)) shotCount++;
+      else fail(`${label}: missing or invalid cameraShot`);
+      shotRun = scene.cameraShot === previousShot ? shotRun + 1 : 1;
+      if (shotRun === 3) warnings.push(`${label}: three consecutive scenes use the same cameraShot`);
+      previousShot = scene.cameraShot;
+    }
+    const limit = breath ? 12 : v3 ? (scene.longLineException === true ? 6.5 : 4.8) : 7.5;
     if (scene.endSec - scene.startSec > limit + 0.001) fail(`${label}: exceeds ${limit}s`);
-    if (scene.longLineException && (lines.length !== 1 || scene.longLineException !== true)) fail(`${label}: longLineException requires one lyric line`);
+    if (scene.longLineException && !breath && (lines.length !== 1 || scene.longLineException !== true || (v4 && lines[0].endSec - lines[0].startSec <= 4.8))) fail(`${label}: longLineException requires one lyric line`);
     for (const key of ['lyricAnchor', 'concreteAction', 'visualCheck', ...(v3 ? ['characterAction'] : [])]) required(scene[key], `${label}.${key}`);
     for (const line of lines) if (!scene.lyricAnchor?.includes(line.text)) fail(`${label}: lyricAnchor must contain the exact lyric`);
     const action = scene.characterAction?.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -91,6 +102,7 @@ try {
   for (const line of board.lyrics ?? []) {
     if (!Number.isFinite(line.startSec) || !Number.isFinite(line.endSec) || line.startSec < 0 || line.endSec <= line.startSec || line.endSec > board.durationSec) fail('Invalid lyric time range');
   }
+  if (v4) console.error(`v4 cameraShot coverage: ${shotCount}/${board.scenes.length}; instrumental exception <=12s; no total duration cap`);
   // Generic metadata only: no artist names or commercial name lists.
   const metadata = /\b(?:19|20)\d{2}\b|\b(?:TODO|TBD|FIXME|record label|copyright|published by)\b|厂牌|发行公司|版权所有/i;
   for (const scene of board.scenes) for (const key of ['lyricAnchor', 'concreteAction', 'visualCheck', 'characterAction']) {

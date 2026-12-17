@@ -27,6 +27,7 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit",
+    "audit:song": "node scripts/audit_storyboard.mjs",
     "audit": "node scripts/audit_storyboard.mjs",
     "cover": "node scripts/make_cover.mjs",
     "demo:beat": "python3 scripts/gen_demo_beat.py --song demo_starlight",

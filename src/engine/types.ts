@@ -162,7 +162,14 @@ export type SceneMood =
 
 export type SceneTransition = 'cut' | 'smooth' | 'flash' | 'glitch';
 
+export type CameraShot = 'extreme_wide' | 'wide' | 'medium' | 'closeup' | 'extreme_closeup' | 'dutch_angle' | 'over_shoulder' | 'split_panel' | 'empty_mood';
+export type CameraMotion = 'push_in' | 'pull_out' | 'pan_left' | 'pan_right' | 'tilt_up' | 'drift_float' | 'handheld' | 'static';
+
 export interface SceneSpec {
+  cameraShot?: CameraShot;
+  cameraMotion?: CameraMotion;
+  artAsset?: string;
+  chapter?: string;
   /** A single long lyric may extend a scene to 6.5 seconds. */
   longLineException?: boolean;
   /** Only for lyrics explicitly describing shadows or backlighting. */
@@ -198,7 +205,9 @@ export interface KeyframePreset {
 }
 
 export interface StoryboardSpec {
-  qualityProfile?: 'v2' | 'v3';
+  qualityProfile?: 'v2' | 'v3' | 'v4';
+  visualStyle?: 'pixel' | 'comic_vhs' | 'cinema_ai_hybrid' | 'custom';
+  fullSong?: boolean;
   castNotes?: string;
   characterCast?: Record<string, import('./pixelCharacter').CharacterAppearance>;
   slug: string;
@@ -265,7 +274,18 @@ export interface SceneRenderProps {
   activeLyric: LyricLine | null;
 }
 
+export interface SubtitleRenderProps {
+  lyric: LyricLine | null;
+  prevLyric: LyricLine | null;
+  timeSec: number;
+  beat: BeatSample;
+  width: number;
+  height: number;
+  theme?: SubtitleTheme;
+}
+
 export interface SongConfig {
+  renderSubtitle?: (props: SubtitleRenderProps) => React.ReactNode;
   slug: string;
   compositionId: string;
   storyboard: StoryboardSpec;

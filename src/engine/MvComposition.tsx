@@ -143,7 +143,7 @@ export const MvComposition: React.FC<MvCompositionProps> = ({ slug }) => {
       </BeatFX>
 
       {/* Bottom safe-zone karaoke subtitles sit cleanly outside beat shake */}
-      <RapSubtitle
+      {song.renderSubtitle ? song.renderSubtitle({ lyric: activeLyric, prevLyric, timeSec, beat, width: storyboard.width, height: storyboard.height, theme: mergedSubtitleTheme }) : <RapSubtitle
         lyric={activeLyric}
         prevLyric={prevLyric}
         timeSec={timeSec}
@@ -151,7 +151,7 @@ export const MvComposition: React.FC<MvCompositionProps> = ({ slug }) => {
         width={storyboard.width}
         height={storyboard.height}
         theme={mergedSubtitleTheme}
-      />
+      />}
     </div>
   );
 };

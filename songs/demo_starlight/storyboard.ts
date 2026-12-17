@@ -26,6 +26,7 @@ export const DEMO_STARLIGHT_STORYBOARD: StoryboardSpec = {
     {
       id: 'scene01_orbit_rise',
       index: 1,
+      cameraShot: 'wide',
       title: 'Act 1 · Orbit Thread Awakens',
       startSec: 0.0,
       endSec: 3.6,
@@ -45,6 +46,7 @@ export const DEMO_STARLIGHT_STORYBOARD: StoryboardSpec = {
     {
       id: 'scene02_twin_magnets',
       index: 2,
+      cameraShot: 'medium',
       title: 'Act 2 · Twin Magnetic Worlds',
       startSec: 3.6,
       endSec: 7.2,
@@ -64,6 +66,7 @@ export const DEMO_STARLIGHT_STORYBOARD: StoryboardSpec = {
     {
       id: 'scene03_wing_split',
       index: 3,
+      cameraShot: 'closeup',
       title: 'Act 3 · Butterfly Splits the Timeline',
       startSec: 7.2,
       endSec: 10.8,
@@ -83,6 +86,7 @@ export const DEMO_STARLIGHT_STORYBOARD: StoryboardSpec = {
     {
       id: 'scene04_catch_star',
       index: 4,
+      cameraShot: 'extreme_closeup',
       title: 'Act 4 · Catch the Falling Star',
       startSec: 10.8,
       endSec: 14.4,
@@ -103,6 +107,7 @@ export const DEMO_STARLIGHT_STORYBOARD: StoryboardSpec = {
     {
       id: 'scene05_cloud_gate',
       index: 5,
+      cameraShot: 'extreme_wide',
       title: 'Act 5 · Break the Storm Clouds Open',
       startSec: 14.4,
       endSec: 18.4,
@@ -123,6 +128,7 @@ export const DEMO_STARLIGHT_STORYBOARD: StoryboardSpec = {
     {
       id: 'scene06_reunion_dome',
       index: 6,
+      cameraShot: 'over_shoulder',
       title: 'Act 6 · Beneath One Orbit Line',
       startSec: 18.4,
       endSec: 22.0,
