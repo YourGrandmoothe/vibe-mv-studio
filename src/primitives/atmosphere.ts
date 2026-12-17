@@ -32,7 +32,7 @@ export function drawStarfieldAurora(pb: PixelBuffer, opts: StarfieldAuroraOpts):
     auroraPrimary = [56, 189, 248],
     auroraSecondary = [244, 114, 182],
     starCount = 85,
-    auroraHeight = 112,
+    auroraHeight = Math.round(pb.height * 0.62),
     seed = 4096,
   } = opts;
 
@@ -45,8 +45,8 @@ export function drawStarfieldAurora(pb: PixelBuffer, opts: StarfieldAuroraOpts):
     const nx = x / w;
     const wave1 = Math.sin(nx * 6.5 + timeSec * 0.85) * 14 + Math.cos(nx * 13.0 - timeSec * 0.45) * 6;
     const wave2 = Math.cos(nx * 5.2 - timeSec * 0.65) * 16 + Math.sin(nx * 10.5 + timeSec * 0.5) * 5;
-    const base1 = 36 + wave1;
-    const base2 = 54 + wave2;
+    const base1 = Math.round(h * 0.2) + wave1;
+    const base2 = Math.round(h * 0.3) + wave2;
 
     for (let y = 8; y < auroraHeight; y++) {
       const d1 = Math.abs(y - base1);
@@ -114,8 +114,8 @@ export interface DaylightSkyOpts {
 export function drawDaylightSky(pb: PixelBuffer, opts: DaylightSkyOpts): void {
   const {
     timeSec,
-    sunX = 232,
-    sunY = 52,
+    sunX = Math.round(pb.width * 0.725),
+    sunY = Math.round(pb.height * 0.29),
     skyTop = [14, 116, 196],
     skyMid = [56, 189, 248],
     skyHorizon = [254, 240, 198],
@@ -135,7 +135,7 @@ export function drawDaylightSky(pb: PixelBuffer, opts: DaylightSkyOpts): void {
   for (let i = 0; i < rayCount; i++) {
     const a0 = (i / rayCount) * Math.PI * 2 + timeSec * 0.08;
     const a1 = a0 + 0.14;
-    const len = 260;
+    const len = Math.hypot(w, h);
     pb.fillPolygon(
       [
         [sunX, sunY],
@@ -158,7 +158,7 @@ export function drawDaylightSky(pb: PixelBuffer, opts: DaylightSkyOpts): void {
     const speed = 3.5 + hash2d(i, 1, seed) * 6;
     const rawX = hash2d(i, 2, seed) * (w + 90) + timeSec * speed;
     const cx = (rawX % (w + 90)) - 45;
-    const cy = 28 + hash2d(i, 3, seed) * 84;
+    const cy = Math.round(h * 0.155) + hash2d(i, 3, seed) * Math.round(h * 0.467);
     const scale = 0.75 + hash2d(i, 4, seed) * 0.75;
 
     // Cloud underside shadow
@@ -307,7 +307,7 @@ export function drawFilmSprockets(pb: PixelBuffer, opts: FilmSprocketsOpts = {})
 
   const w = pb.width;
   const h = pb.height;
-  const railW = 14;
+  const railW = Math.max(10, Math.round(Math.min(w, h) * 0.078));
 
   // Left & right 35mm sprocket rails
   pb.fillRect(0, 0, railW, h, frameColor);

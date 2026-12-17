@@ -1,6 +1,7 @@
 import React from 'react';
 import { Audio, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { getSongBySlug } from '../../songs/registry';
+import { resolveAspectSpec } from '../presets/aspects';
 import { getVibePreset } from '../presets/vibes';
 import { BeatFX, sampleBeatGrid } from './BeatFX';
 import { clamp } from './pixelDraw';
@@ -43,19 +44,29 @@ function resolveLyricContext(
  */
 export const MvComposition: React.FC<MvCompositionProps> = ({ slug }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width: compWidth, height: compHeight } = useVideoConfig();
   const timeSec = frame / fps;
 
   const song = getSongBySlug(slug);
   if (!song) {
     return (
-      <div style={{ width: 1920, height: 1080, background: '#04060c', color: '#ff2a4b', padding: 60, fontSize: 36 }}>
+      <div
+        style={{
+          width: compWidth || 1920,
+          height: compHeight || 1080,
+          background: '#04060c',
+          color: '#ff2a4b',
+          padding: 60,
+          fontSize: 36,
+        }}
+      >
         Song slug &quot;{slug}&quot; not found in songs/registry.ts
       </div>
     );
   }
 
   const { storyboard, beats, lyrics } = song;
+  const aspect = resolveAspectSpec(storyboard.aspectRatio, storyboard.width, storyboard.height);
   const preset = storyboard.vibePreset ? getVibePreset(storyboard.vibePreset) : undefined;
   const mergedSubtitleTheme = preset
     ? { ...preset.subtitleTheme, ...storyboard.subtitleTheme }
@@ -87,7 +98,14 @@ export const MvComposition: React.FC<MvCompositionProps> = ({ slug }) => {
   }
 
   return (
-    <div style={{ position: 'relative', width: 1920, height: 1080, backgroundColor: '#04060c' }}>
+    <div
+      style={{
+        position: 'relative',
+        width: storyboard.width,
+        height: storyboard.height,
+        backgroundColor: '#04060c',
+      }}
+    >
       {storyboard.audioFile && (
         <Audio src={staticFile(storyboard.audioFile)} volume={1} />
       )}
@@ -100,6 +118,8 @@ export const MvComposition: React.FC<MvCompositionProps> = ({ slug }) => {
         sceneCutPulse={sceneCutPulse}
         transitionFlash={transitionFlash}
         intensityBoost={activeScene.intensityBoost ?? 0}
+        width={storyboard.width}
+        height={storyboard.height}
         vibeFx={mergedVibeFx}
       >
         {song.renderScene(activeScene.id, {
@@ -109,6 +129,12 @@ export const MvComposition: React.FC<MvCompositionProps> = ({ slug }) => {
           sceneDurationSec,
           frame,
           fps,
+          width: storyboard.width,
+          height: storyboard.height,
+          logicalWidth: aspect.logicalWidth,
+          logicalHeight: aspect.logicalHeight,
+          aspectRatio: aspect.id,
+          isPortrait: aspect.isPortrait,
           beat,
           storyboard,
           scene: activeScene,
@@ -122,6 +148,8 @@ export const MvComposition: React.FC<MvCompositionProps> = ({ slug }) => {
         prevLyric={prevLyric}
         timeSec={timeSec}
         beat={beat}
+        width={storyboard.width}
+        height={storyboard.height}
         theme={mergedSubtitleTheme}
       />
     </div>

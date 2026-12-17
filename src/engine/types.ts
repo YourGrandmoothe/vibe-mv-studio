@@ -94,6 +94,19 @@ export type VibePresetId =
   | 'morning-film'
   | 'pine-ink';
 
+export type AspectRatioId = '16:9' | '9:16';
+
+export interface AspectPreset {
+  id: AspectRatioId;
+  label: string;
+  width: number;
+  height: number;
+  logicalWidth: number;
+  logicalHeight: number;
+  pixelScale: number;
+  isPortrait: boolean;
+}
+
 export interface VibePreset {
   id: VibePresetId;
   name: string;
@@ -197,6 +210,8 @@ export interface StoryboardSpec {
   coreMotif: string;
   /** Optional plug-and-play Vibe preset ID */
   vibePreset?: VibePresetId;
+  /** Optional aspect ratio preset ID (default: '16:9') */
+  aspectRatio?: AspectRatioId;
   bpm: number;
   fps: number;
   width: number;
@@ -232,6 +247,18 @@ export interface SceneRenderProps {
   sceneDurationSec: number;
   frame: number;
   fps: number;
+  /** Output composition width in pixels (1920 for 16:9, 1080 for 9:16) */
+  width: number;
+  /** Output composition height in pixels (1080 for 16:9, 1920 for 9:16) */
+  height: number;
+  /** Logical pixel buffer width (320 for 16:9, 180 for 9:16) */
+  logicalWidth: number;
+  /** Logical pixel buffer height (180 for 16:9, 320 for 9:16) */
+  logicalHeight: number;
+  /** Resolved aspect ratio preset ID */
+  aspectRatio: AspectRatioId;
+  /** True when height > width (9:16 vertical) */
+  isPortrait: boolean;
   beat: BeatSample;
   storyboard: StoryboardSpec;
   scene: SceneSpec;
