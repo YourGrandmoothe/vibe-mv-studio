@@ -203,6 +203,10 @@ export interface BeatFXProps {
   sceneCutPulse: number;
   transitionFlash?: number;
   intensityBoost?: number;
+  /** Output composition width (default: 1920) */
+  width?: number;
+  /** Output composition height (default: 1080) */
+  height?: number;
   /** Optional per-song atmosphere overrides */
   vibeFx?: VibeFxConfig;
   children: React.ReactNode;
@@ -224,6 +228,8 @@ export const BeatFX: React.FC<BeatFXProps> = ({
   sceneCutPulse,
   transitionFlash = 0,
   intensityBoost = 0,
+  width = 1920,
+  height = 1080,
   vibeFx,
   children,
 }) => {
@@ -295,16 +301,16 @@ export const BeatFX: React.FC<BeatFXProps> = ({
       const h2 = hash2d(frame, i * 11 + 5, 991);
       const h3 = hash2d(frame, i * 11 + 7, 991);
       arr.push({
-        top: Math.floor(h1 * 920),
+        top: Math.floor(h1 * Math.max(100, height - 160)),
         height: 4 + Math.floor(h2 * 16),
-        left: Math.floor((h3 - 0.15) * 500),
-        width: 320 + Math.floor(h2 * 1550),
+        left: Math.floor((h3 - 0.15) * Math.round(width * 0.28)),
+        width: Math.round(width * 0.17) + Math.floor(h2 * Math.round(width * 0.8)),
         color: i % 2 === 0 ? glitchPrimary : glitchSecondary,
         opacity: clamp(glitchLevel * 0.85, 0, 0.75),
       });
     }
     return arr;
-  }, [frame, glitchLevel, glitchPrimary, glitchSecondary]);
+  }, [frame, glitchLevel, glitchPrimary, glitchSecondary, width, height]);
 
   const flashOpacity = clamp(
     beat.impactFlash * 0.78 + sceneCutPulse * 0.16 + transitionFlash * 0.92,
@@ -323,8 +329,8 @@ export const BeatFX: React.FC<BeatFXProps> = ({
     <div
       style={{
         position: 'relative',
-        width: 1920,
-        height: 1080,
+        width,
+        height,
         overflow: 'hidden',
         backgroundColor: '#04060c',
       }}
@@ -388,8 +394,8 @@ export const BeatFX: React.FC<BeatFXProps> = ({
 
       {grainOpacity > 0.005 && (
         <svg
-          width={1920}
-          height={1080}
+          width={width}
+          height={height}
           style={{
             position: 'absolute',
             inset: 0,

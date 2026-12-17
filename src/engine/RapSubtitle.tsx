@@ -16,6 +16,10 @@ export interface RapSubtitleProps {
   prevLyric?: LyricLine | null;
   timeSec: number;
   beat: BeatSample;
+  /** Output composition width (default: 1920) */
+  width?: number;
+  /** Output composition height (default: 1080) */
+  height?: number;
   /** Optional per-song subtitle theme */
   theme?: SubtitleTheme;
 }
@@ -136,7 +140,11 @@ function easeOutBack(t: number, overshoot = 1.35): number {
   return 1 + c3 * Math.pow(x - 1, 3) + overshoot * Math.pow(x - 1, 2);
 }
 
-function buildBackdropGradient(style: SubtitleBackdropStyle, customTint?: string): string {
+function buildBackdropGradient(
+  style: SubtitleBackdropStyle,
+  customTint?: string,
+  isPortrait = false,
+): string {
   const presetRgb: Record<SubtitleBackdropStyle, string> = {
     cinematic: '3, 5, 12',
     warm: '18, 9, 5',
@@ -145,6 +153,13 @@ function buildBackdropGradient(style: SubtitleBackdropStyle, customTint?: string
   };
   const rgb = parseRgbTriplet(customTint, presetRgb[style]);
   const alphaScale = style === 'minimal' ? 0.72 : style === 'dark' ? 1.05 : 1.0;
+  if (isPortrait) {
+    const a1p = Math.min(0.92, 0.36 * alphaScale).toFixed(3);
+    const a2p = Math.min(0.92, 0.68 * alphaScale).toFixed(3);
+    const a3p = Math.min(0.94, 0.84 * alphaScale).toFixed(3);
+    const a4p = Math.min(0.96, 0.92 * alphaScale).toFixed(3);
+    return `linear-gradient(180deg, rgba(${rgb}, 0) 0%, rgba(${rgb}, ${a1p}) 22%, rgba(${rgb}, ${a2p}) 46%, rgba(${rgb}, ${a3p}) 74%, rgba(${rgb}, ${a4p}) 100%)`;
+  }
   const a1 = (0.14 * alphaScale).toFixed(3);
   const a2 = (0.46 * alphaScale).toFixed(3);
   const a3 = (0.76 * alphaScale).toFixed(3);
@@ -244,10 +259,13 @@ export const RapSubtitle: React.FC<RapSubtitleProps> = ({
   prevLyric = null,
   timeSec,
   beat,
+  width = 1920,
+  height = 1080,
   theme,
 }) => {
   if (!lyric) return null;
 
+  const isPortrait = height > width;
   const resolved = resolveSubtitleTheme(theme);
   const emphasis: LyricEmphasis = lyric.emphasis ?? 'normal';
 
@@ -272,14 +290,31 @@ export const RapSubtitle: React.FC<RapSubtitleProps> = ({
   const totalChars = Math.max(1, lyric.text.replace(/\s+/g, '').length);
   const litChars = progress * (totalChars + 1.45);
 
-  // Adaptive font sizing so both English & CJK lines fit cleanly inside 1760px safe width
+  // Adaptive font sizing so both English & CJK lines fit cleanly inside landscape or portrait safe width
+  const visualUnits = Array.from(lyric.text).reduce((sum, ch) => {
+    return sum + (/[\u3000-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(ch) ? 1.65 : 1.0);
+  }, 0);
   const textLen = lyric.text.length;
-  const baseFontSize = textLen > 42 ? 34 : textLen > 30 ? 40 : textLen > 22 ? 44 : 50;
+  const baseFontSize = isPortrait
+    ? visualUnits > 38
+      ? 34
+      : visualUnits > 28
+        ? 38
+        : visualUnits > 18
+          ? 44
+          : 50
+    : textLen > 42
+      ? 34
+      : textLen > 30
+        ? 40
+        : textLen > 22
+          ? 44
+          : 50;
   const fontSize =
     emphasis === 'impact'
-      ? baseFontSize + (textLen > 28 ? 4 : 6)
+      ? baseFontSize + (isPortrait ? 5 : textLen > 28 ? 4 : 6)
       : emphasis === 'whisper'
-        ? Math.max(32, baseFontSize - 6)
+        ? Math.max(isPortrait ? 30 : 32, baseFontSize - (isPortrait ? 4 : 6))
         : baseFontSize;
 
   const letterSpacing =
@@ -305,7 +340,11 @@ export const RapSubtitle: React.FC<RapSubtitleProps> = ({
   const baseOutlineShadow =
     '2px 2px 0 #02040a, -2px -2px 0 #02040a, 2px -2px 0 #02040a, -2px 2px 0 #02040a, 0 4px 16px rgba(0, 0, 0, 0.72)';
 
-  const backdropGradient = buildBackdropGradient(resolved.backdropStyle, resolved.backdropTint);
+  const backdropGradient = buildBackdropGradient(
+    resolved.backdropStyle,
+    resolved.backdropTint,
+    isPortrait,
+  );
 
   const impactGlowAlpha =
     emphasis === 'impact' ? (0.16 + beat.kickPulse * 0.22).toFixed(3) : '0';
@@ -319,12 +358,12 @@ export const RapSubtitle: React.FC<RapSubtitleProps> = ({
         left: 0,
         right: 0,
         bottom: 0,
-        height: 196,
+        height: isPortrait ? Math.round(height * 0.31) : 196,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'flex-end',
-        paddingBottom: 28,
+        paddingBottom: isPortrait ? Math.round(height * 0.165) : 28,
         pointerEvents: 'none',
         background: backdropGradient,
       }}
@@ -332,10 +371,10 @@ export const RapSubtitle: React.FC<RapSubtitleProps> = ({
       <div
         style={{
           position: 'absolute',
-          left: '14%',
-          right: '14%',
-          bottom: 0,
-          height: 128,
+          left: isPortrait ? '6%' : '14%',
+          right: isPortrait ? '6%' : '14%',
+          bottom: isPortrait ? Math.round(height * 0.14) : 0,
+          height: isPortrait ? 220 : 128,
           pointerEvents: 'none',
           background:
             emphasis === 'impact'
@@ -349,11 +388,11 @@ export const RapSubtitle: React.FC<RapSubtitleProps> = ({
         <div
           style={{
             position: 'relative',
-            marginBottom: 8,
-            maxWidth: 1620,
+            marginBottom: isPortrait ? 12 : 8,
+            maxWidth: isPortrait ? Math.round(width * 0.84) : 1620,
             padding: '0 24px',
             fontFamily: 'var(--font-display)',
-            fontSize: 22,
+            fontSize: isPortrait ? 24 : 22,
             fontWeight: 600,
             letterSpacing: '0.06em',
             lineHeight: 1.2,
@@ -362,9 +401,10 @@ export const RapSubtitle: React.FC<RapSubtitleProps> = ({
               '0 2px 10px rgba(0, 0, 0, 0.92), 0 0 14px rgba(0, 0, 0, 0.65), 1px 1px 0 #02040a',
             opacity: echoOpacity,
             transform: `translate3d(0, ${echoDriftY.toFixed(2)}px, 0)`,
-            whiteSpace: 'nowrap',
+            whiteSpace: isPortrait ? 'normal' : 'nowrap',
+            textAlign: 'center',
             overflow: 'hidden',
-            textOverflow: 'ellipsis',
+            textOverflow: isPortrait ? 'clip' : 'ellipsis',
           }}
         >
           {prevLyric.text}
@@ -374,18 +414,19 @@ export const RapSubtitle: React.FC<RapSubtitleProps> = ({
       <div
         style={{
           position: 'relative',
-          display: 'inline-flex',
-          alignItems: 'baseline',
-          justifyContent: 'center',
-          flexWrap: 'nowrap',
-          maxWidth: 1780,
-          padding: '6px 28px 15px',
+          display: isPortrait ? 'block' : 'inline-flex',
+          alignItems: isPortrait ? undefined : 'baseline',
+          justifyContent: isPortrait ? undefined : 'center',
+          flexWrap: isPortrait ? undefined : 'nowrap',
+          textAlign: isPortrait ? 'center' : undefined,
+          maxWidth: isPortrait ? Math.round(width * 0.88) : 1780,
+          padding: isPortrait ? '6px 24px 16px' : '6px 28px 15px',
           fontFamily: 'var(--font-display)',
           fontSize,
           fontWeight,
           fontStyle: emphasis === 'whisper' ? 'italic' : 'normal',
           letterSpacing,
-          lineHeight: 1.24,
+          lineHeight: isPortrait ? 1.44 : 1.24,
           opacity: lineOpacity,
           transform: `translate3d(${motion.tx.toFixed(2)}px, ${motion.ty.toFixed(2)}px, 0) scale(${motion.scale.toFixed(4)})${
             motion.skewX !== 0 ? ` skewX(${motion.skewX.toFixed(2)}deg)` : ''
@@ -441,14 +482,20 @@ export const RapSubtitle: React.FC<RapSubtitleProps> = ({
                   textShadow,
                 }}
               >
-                {ch === ' ' ? '\u00A0' : ch}
+                {ch === ' ' ? (isPortrait && !seg.isHighlight ? ' ' : '\u00A0') : ch}
               </span>
             );
           });
 
           if (!seg.isHighlight) {
             return (
-              <span key={segIdx} style={{ display: 'inline-flex', alignItems: 'baseline' }}>
+              <span
+                key={segIdx}
+                style={{
+                  display: isPortrait ? 'inline' : 'inline-flex',
+                  alignItems: isPortrait ? undefined : 'baseline',
+                }}
+              >
                 {charNodes}
               </span>
             );
@@ -489,15 +536,18 @@ export const RapSubtitle: React.FC<RapSubtitleProps> = ({
 
           const approxSegWidth = chars.length * fontSize * 0.65;
           const scaleHalfOverflow = Math.round(((segScale - 1) * approxSegWidth) / 2);
-          const segMarginX = Math.max(6, scaleHalfOverflow + (emphasis === 'impact' ? 6 : 4));
+          const segMarginX = isPortrait
+            ? Math.max(4, Math.min(10, scaleHalfOverflow + (emphasis === 'impact' ? 5 : 4)))
+            : Math.max(6, scaleHalfOverflow + (emphasis === 'impact' ? 6 : 4));
 
           return (
             <span
               key={segIdx}
               style={{
                 position: 'relative',
-                display: 'inline-flex',
-                alignItems: 'baseline',
+                display: isPortrait ? 'inline-block' : 'inline-flex',
+                alignItems: isPortrait ? undefined : 'baseline',
+                verticalAlign: isPortrait ? 'baseline' : undefined,
                 marginLeft: segMarginX,
                 marginRight: segMarginX,
                 paddingLeft: 4,

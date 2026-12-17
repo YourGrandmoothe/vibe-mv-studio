@@ -25,7 +25,7 @@
 
 一个 Agent Skill，加上一份很薄的 Remotion 像素渲染模板。装个 Skill，或 clone 下来 `npm install`，把一首本地音频和歌词交给 Claude Code / Codex / Cursor，说一句话就能出 1080p60 像素 MV。
 
-画面用代码在 320×180 画布上逐帧绘制，再整数放大 6 倍。音频、歌词和输出都留在本地，不需要媒体服务 API Key。内置六种配色和字幕风格，也有星空、雨窗、海面、油灯等绘图函数。
+画面用代码在 320×180（`16:9` 横屏 → 1920×1080）或 180×320（`9:16` 竖屏 → 1080×1920）画布上逐帧绘制，再整数放大 6 倍。音频、歌词和输出都留在本地，不需要媒体服务 API Key。内置六种配色和字幕风格，也有星空、雨窗、海面、油灯等绘图函数。
 
 做下来最有用的几件事：
 
@@ -109,6 +109,7 @@ node scripts/make_cover.mjs --frame songs/my_song/renders/check.png --title "Son
 - `skills/vibe-mv-director/SKILL.md`：给 Agent 的完整操作说明。
 - `src/engine/pixelCharacter.ts`：彩色人物、表情、动作和手持道具。
 - `src/primitives/` 和 `src/presets/vibes.ts`：背景、物件和六套风格。
+- `src/presets/aspects.ts`：`16:9`（320×180）与 `9:16`（180×320）画幅预设。
 - `scripts/`：对齐、分镜审计、封面，以及原创 Demo 鼓点生成。
 - `docs/QUALITY_GATES.md`：出片前的检查清单。
 

@@ -25,7 +25,7 @@
 
 An Agent Skill and a small Remotion pixel rendering template. Install the Skill, or clone the repo and run `npm install`. Give Claude Code, Codex or Cursor local audio and lyrics, then ask it to make a 1080p60 pixel MV.
 
-Code draws each frame on a 320×180 canvas and scales it by 6. Audio, lyrics and renders stay on your disk. No media API keys are needed. Six palettes and subtitle styles are included, along with drawing helpers for skies, rain, water and props.
+Code draws each frame on a 320×180 (`16:9` → 1920×1080) or 180×320 (`9:16` → 1080×1920) canvas and scales it by 6. Audio, lyrics and renders stay on your disk. No media API keys are needed. Six palettes and subtitle styles are included, along with drawing helpers for skies, rain, water and props.
 
 What helped most while making videos:
 
@@ -109,6 +109,7 @@ Add `--start` / `--end` to alignment when using an excerpt. Read the full lyrics
 - `skills/vibe-mv-director/SKILL.md`: Agent instructions.
 - `src/engine/pixelCharacter.ts`: colored people, expressions, poses and props.
 - `src/primitives/` and `src/presets/vibes.ts`: backgrounds, objects and six styles.
+- `src/presets/aspects.ts`: `16:9` (320×180) and `9:16` (180×320) aspect-ratio presets.
 - `scripts/`: alignment, storyboard audit, cover and original demo beat generation.
 - `docs/QUALITY_GATES.md`: checks before rendering.
 

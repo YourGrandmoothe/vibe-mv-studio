@@ -44,6 +44,23 @@ try {
   required(board.coreMotif, 'coreMotif');
   if (v3) required(board.castNotes, 'castNotes');
   if (!Number.isFinite(board.durationSec) || board.durationSec <= 0) fail('durationSec must be positive');
+  const ASPECT_DIMS = { '16:9': [1920, 1080], '9:16': [1080, 1920] };
+  if (board.aspectRatio !== undefined && !ASPECT_DIMS[board.aspectRatio]) {
+    fail(`Unsupported aspectRatio "${board.aspectRatio}" (expected 16:9 or 9:16)`);
+  }
+  if (!Number.isFinite(board.width) || !Number.isFinite(board.height) || board.width <= 0 || board.height <= 0) {
+    fail('width and height must be positive numbers');
+  } else {
+    if (board.width % 6 !== 0 || board.height % 6 !== 0) {
+      fail(`width (${board.width}) and height (${board.height}) must be divisible by 6 for integer pixel scaling`);
+    }
+    if (board.aspectRatio && ASPECT_DIMS[board.aspectRatio]) {
+      const [ew, eh] = ASPECT_DIMS[board.aspectRatio];
+      if (board.width !== ew || board.height !== eh) {
+        fail(`aspectRatio ${board.aspectRatio} expects ${ew}x${eh}, got ${board.width}x${board.height}`);
+      }
+    }
+  }
   if (!Array.isArray(board.lyrics) || !board.lyrics.length) fail('lyrics must not be empty');
   let end = 0, previousAction = '', shadows = 0;
   const ids = new Set();

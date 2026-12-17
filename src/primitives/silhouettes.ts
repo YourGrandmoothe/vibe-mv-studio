@@ -322,8 +322,8 @@ export function drawSkyBirds(pb: PixelBuffer, opts: SkyBirdsOpts): void {
   const {
     timeSec,
     count = 7,
-    centerX = 160,
-    centerY = 58,
+    centerX = Math.round(pb.width * 0.5),
+    centerY = Math.round(pb.height * 0.322),
     color = [18, 28, 48],
     wingSpan = 6,
   } = opts;

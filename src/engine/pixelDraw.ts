@@ -717,7 +717,8 @@ export class PixelBuffer {
     const scrollX = opts.scrollX ?? 0;
 
     // Layer 1: Far metropolitan towers
-    let x = -Math.floor(scrollX * 0.2) % 320;
+    const wrapW = Math.max(1, this.width);
+    let x = -Math.floor(scrollX * 0.2) % wrapW;
     for (let i = 0; i < 26; i++) {
       const bw = 12 + Math.floor(hash2d(i, 10, seed) * 18);
       const bh = 26 + Math.floor(hash2d(i, 11, seed) * 58);
@@ -744,7 +745,7 @@ export class PixelBuffer {
     }
 
     // Layer 2: Mid skyline with lit rooftop trims
-    x = -Math.floor(scrollX * 0.45) % 320;
+    x = -Math.floor(scrollX * 0.45) % wrapW;
     for (let i = 0; i < 18; i++) {
       const bw = 16 + Math.floor(hash2d(i, 20, seed + 9) * 24);
       const bh = 18 + Math.floor(hash2d(i, 21, seed + 9) * 46);
