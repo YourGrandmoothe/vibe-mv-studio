@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import shutil
 import struct
@@ -36,6 +37,23 @@ def find_ffmpeg(repo_root: Path) -> str | None:
     return None
 
 
+def run_ffmpeg(ffmpeg_bin: str, args: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run ffmpeg with its parent directory on DYLD_LIBRARY_PATH / LD_LIBRARY_PATH and cwd."""
+    bin_dir = str(Path(ffmpeg_bin).resolve().parent)
+    env = os.environ.copy()
+    for var in ("DYLD_LIBRARY_PATH", "LD_LIBRARY_PATH"):
+        prev = env.get(var, "")
+        env[var] = f"{bin_dir}:{prev}" if prev else bin_dir
+    return subprocess.run(
+        [ffmpeg_bin, *args],
+        cwd=bin_dir,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
 def trim_and_transcode_wav(
     audio_path: Path,
     out_wav: Path,
@@ -48,17 +66,17 @@ def trim_and_transcode_wav(
     ffmpeg = find_ffmpeg(repo_root)
 
     if ffmpeg:
-        cmd = [ffmpeg, "-y"]
+        args = ["-y"]
         if start_sec is not None and start_sec > 0:
-            cmd += ["-ss", f"{start_sec:.3f}"]
-        cmd += ["-i", str(audio_path)]
+            args += ["-ss", f"{start_sec:.3f}"]
+        args += ["-i", str(audio_path.resolve()), "-vn"]
         if end_sec is not None:
             dur = end_sec - (start_sec or 0.0)
             if dur <= 0:
                 raise RuntimeError(f"--end ({end_sec}) must be greater than --start ({start_sec or 0})")
-            cmd += ["-t", f"{dur:.3f}"]
-        cmd += ["-ac", "2", "-ar", "48000", "-sample_fmt", "s16", str(out_wav)]
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            args += ["-t", f"{dur:.3f}"]
+        args += ["-ac", "2", "-ar", "48000", "-sample_fmt", "s16", str(out_wav.resolve())]
+        proc = run_ffmpeg(ffmpeg, args)
         if proc.returncode != 0:
             raise RuntimeError(f"ffmpeg transcode failed: {proc.stderr.strip()}")
         return
@@ -101,11 +119,12 @@ def decode_mono_samples(wav_path: Path, repo_root: Path, tmp_dir: Path) -> tuple
         if not ffmpeg:
             raise RuntimeError(f"Unsupported WAV sample width {sampwidth * 8}-bit without ffmpeg.")
         conv = tmp_dir / "mono_s16.wav"
-        subprocess.run(
-            [ffmpeg, "-y", "-i", str(wav_path), "-ac", "1", "-ar", "22050", "-sample_fmt", "s16", str(conv)],
-            capture_output=True,
-            check=True,
+        proc = run_ffmpeg(
+            ffmpeg,
+            ["-y", "-i", str(wav_path.resolve()), "-ac", "1", "-ar", "22050", "-sample_fmt", "s16", str(conv.resolve())],
         )
+        if proc.returncode != 0:
+            raise RuntimeError(f"ffmpeg mono resample failed: {proc.stderr.strip()}")
         return decode_mono_samples(conv, repo_root, tmp_dir)
 
     total_ints = len(raw) // 2
