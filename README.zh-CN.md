@@ -52,14 +52,16 @@ flowchart TB
 
 ## 快速上手
 
-安装导演说明：
+两步都要做：装 Skill 是装导演说明，克隆本地仓库并 `npm install` 才能渲染。
+
+第一步，安装导演说明：
 ```bash
 npx skills add kkkhs/vibe-mv-studio
 ```
 
 也可以复制 `skills/vibe-mv-director` 到助手的 Skill 目录。`.agents/skills/` 和 `.claude/skills/` 链接同一份文件。渲染需要 Node.js（>=18.18）、本地仓库和 Chromium。
 
-跑自带原创 demo：
+第二步，克隆模板、安装依赖，跑自带原创 demo：
 
 ```bash
 git clone https://github.com/kkkhs/vibe-mv-studio.git
@@ -72,6 +74,8 @@ npm run demo:render
 
 ## 换成自己的歌
 
+只有 1 张图 + 1 个 MP3，没有 LRC？图片只参考角色和氛围，不会拿一张图撑整首。没生图工具，助手会自动用 `PixelCanvas` 或 `ComicStage` 写多幕动画；有生图工具则先做一组画风统一的分镜底图，再用 `CinemaArtStage`。没歌词先询问或核对；想做纯音乐或无字幕 MV，就不传 `--lrc` 对齐音频，设 `instrumental: true`、`lyrics: []`，审计加 `--instrumental`，按 `beats.json` 的节拍与能量分幕。渲染完跑 `npm run verify:render`，确认交付的是有音轨、画面确实在变的视频。
+
 给助手本地音频和 LRC，让它先读全曲，选画风、写分镜，给你看关键帧，再渲染。整首歌可以直接制作；选片段时也先读完整歌词。
 
 在 `songs/<slug>/` 写分镜与场景，在 `songs/registry.ts` 注册。新歌设 `qualityProfile: 'v4'`，每幕标注 `cameraShot`。自定义字幕通过 `SongConfig.renderSubtitle` 接入；省略时保留原像素字幕。
@@ -82,6 +86,7 @@ npm run audit:song -- --song my_song --strict --v4
 npm run typecheck
 npx remotion still src/index.ts MySongMV songs/my_song/renders/check.png --frame=90
 npx remotion render src/index.ts MySongMV songs/my_song/renders/song_1080p60.mp4 --codec=h264 --pixel-format=yuv420p --crf=16
+npm run verify:render -- --video songs/my_song/renders/song_1080p60.mp4 --audio /path/song.wav --json
 node scripts/make_cover.mjs --frame songs/my_song/renders/check.png --title "Song title" --out songs/my_song/renders/cover.png --json
 ```
 

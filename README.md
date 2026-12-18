@@ -52,14 +52,16 @@ flowchart TB
 
 ## Quick start
 
-Install the director instructions:
+Both steps are needed: install the Skill for instructions, then clone the local template and run `npm install` for rendering.
+
+First, install the director instructions:
 ```bash
 npx skills add kkkhs/vibe-mv-studio
 ```
 
 You can also copy `skills/vibe-mv-director` into your assistant’s Skill directory. The `.agents/skills/` and `.claude/skills/` entries link to the same file. Rendering needs Node.js (>=18.18), the local repo and Chromium.
 
-Try the original demo:
+Second, clone the template, install dependencies and try the original demo:
 
 ```bash
 git clone https://github.com/kkkhs/vibe-mv-studio.git
@@ -72,6 +74,8 @@ The video is saved to `songs/demo_starlight/renders/demo_starlight_1080p60.mp4`.
 
 ## Use your own song
 
+Only have one picture and one MP3, with no LRC? The picture guides the character and mood; it will not be stretched across the song. Without an image tool, the assistant writes multiple animated scenes in `PixelCanvas` or `ComicStage`. With one, it makes a consistent set of illustrated scenes for `CinemaArtStage`. Ask for or check lyrics first; for an instrumental or subtitle-free MV, align without `--lrc`, set `instrumental: true` and `lyrics: []`, then audit with `--instrumental`. Scenes follow the beats and energy in `beats.json`. After rendering, run `npm run verify:render` to check that the output is an actual changing video with audio.
+
 Give your assistant local audio and LRC lyrics. Ask it to read the whole song, choose a look, write the storyboard and show keyframes before rendering. Full songs are supported; read all lyrics even when making an excerpt.
 
 Write the storyboard and scenes under `songs/<slug>/` and register them in `songs/registry.ts`. New songs use `qualityProfile: 'v4'` and a `cameraShot` per scene. Connect custom subtitles through `SongConfig.renderSubtitle`; omitting it keeps the original pixel subtitles.
@@ -82,6 +86,7 @@ npm run audit:song -- --song my_song --strict --v4
 npm run typecheck
 npx remotion still src/index.ts MySongMV songs/my_song/renders/check.png --frame=90
 npx remotion render src/index.ts MySongMV songs/my_song/renders/song_1080p60.mp4 --codec=h264 --pixel-format=yuv420p --crf=16
+npm run verify:render -- --video songs/my_song/renders/song_1080p60.mp4 --audio /path/song.wav --json
 node scripts/make_cover.mjs --frame songs/my_song/renders/check.png --title "Song title" --out songs/my_song/renders/cover.png --json
 ```
 

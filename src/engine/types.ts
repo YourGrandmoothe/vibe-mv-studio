@@ -205,6 +205,8 @@ export interface KeyframePreset {
 }
 
 export interface StoryboardSpec {
+  /** Explicit lyric-free visual MV, paced by beats and energy. */
+  instrumental?: boolean;
   qualityProfile?: 'v2' | 'v3' | 'v4';
   visualStyle?: 'pixel' | 'comic_vhs' | 'cinema_ai_hybrid' | 'custom';
   fullSong?: boolean;

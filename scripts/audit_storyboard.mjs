@@ -39,7 +39,8 @@ try {
   const exports = load(path.join(dir, 'storyboard.ts'));
   const board = Object.values(exports).find((v) => v && Array.isArray(v.scenes));
   if (!board) throw new Error('No exported storyboard found');
-  const v4 = args.includes('--v4') || board.qualityProfile === 'v4';
+  const instrumental = args.includes('--instrumental') || board.instrumental === true;
+  const v4 = instrumental || args.includes('--v4') || board.qualityProfile === 'v4';
   const shots = new Set(['extreme_wide','wide','medium','closeup','extreme_closeup','dutch_angle','over_shoulder','split_panel','empty_mood']);
   let shotCount = 0, shotRun = 0, previousShot;
   const v3 = v4 || args.includes('--v3') || board.qualityProfile === 'v3' || args.includes('--strict');
@@ -64,7 +65,8 @@ try {
       }
     }
   }
-  if (!Array.isArray(board.lyrics) || !board.lyrics.length) fail('lyrics must not be empty');
+  if (!Array.isArray(board.lyrics) || (!instrumental && !board.lyrics.length)) fail('lyrics must not be empty (use --instrumental or instrumental: true for a lyric-free MV)');
+  if (instrumental && board.durationSec >= 6 && board.scenes.length < 3) fail('Instrumental MV needs at least 3 scenes unless duration is under 6s');
   let end = 0, previousAction = '', shadows = 0;
   const ids = new Set();
   for (const [i, scene] of board.scenes.entries()) {
@@ -108,13 +110,31 @@ try {
   for (const scene of board.scenes) for (const key of ['lyricAnchor', 'concreteAction', 'visualCheck', 'characterAction']) {
     if (metadata.test(scene[key] ?? '')) fail(`${scene.id}.${key}: metadata or placeholder`);
   }
+  const assets = board.scenes.filter((scene) => typeof scene.artAsset === 'string' && scene.artAsset.trim());
+  const assetKey = (scene) => path.posix.normalize(scene.artAsset.replace(/\\/g, '/').trim());
+  const counts = new Map();
+  for (const scene of assets) { const key = assetKey(scene); counts.set(key, (counts.get(key) ?? 0) + 1); }
+  if (board.scenes.length >= 4 && ((assets.length >= 2 && counts.size === 1) || (board.visualStyle === 'cinema_ai_hybrid' && counts.size <= 1))) fail('禁止单图铺满全片：用户单图仅作角色/风格参考，无生图工具请改用 PixelCanvas/ComicStage 纯代码多幕动画');
+  if (board.scenes.length >= 6) {
+    for (const [asset, count] of counts) if (count / board.scenes.length > 0.35) fail(`${asset}: artAsset reuse exceeds 35% of scenes`);
+    let previousAsset, run = 0;
+    for (const scene of board.scenes) {
+      const asset = typeof scene.artAsset === 'string' && scene.artAsset.trim() ? assetKey(scene) : undefined;
+      run = asset && asset === previousAsset ? run + 1 : asset ? 1 : 0;
+      if (run === 3) fail(`${asset}: same artAsset in 3 consecutive scenes`);
+      previousAsset = asset;
+    }
+  }
   const sceneDir = path.join(dir, 'scenes');
+  let sceneSource = '';
   function inspect(folder) {
     for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
       const file = path.join(folder, entry.name);
       if (entry.isDirectory()) inspect(file);
       else if (/\.[jt]sx?$/.test(file)) {
-        const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+        const source = fs.readFileSync(file, 'utf8');
+        sceneSource += '\n' + source;
+        const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
         function visit(node) {
           if ((ts.isStringLiteral(node) || ts.isJsxText(node) || ts.isNoSubstitutionTemplateLiteral(node)) && metadata.test(node.text)) fail(`${path.relative(root, file)}: metadata or placeholder literal`);
           ts.forEachChild(node, visit);
@@ -124,6 +144,22 @@ try {
     }
   }
   if (fs.existsSync(sceneDir)) inspect(sceneDir);
+  if (board.scenes.length >= 3 && !/\bsceneId\b|\bscene\s*\.\s*(?:id|index|artAsset)\b|\bswitch\s*\(/.test(sceneSource)) {
+    // Object-literal maps indexed by a key also dispatch scenes without a switch.
+    const ast = ts.createSourceFile('scenes.tsx', sceneSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    let mapped = false;
+    const maps = new Set();
+    function collect(node) {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && ts.isObjectLiteralExpression(node.initializer)) maps.add(node.name.text);
+      ts.forEachChild(node, collect);
+    }
+    function dispatch(node) {
+      if (ts.isElementAccessExpression(node) && (ts.isObjectLiteralExpression(node.expression) || (ts.isIdentifier(node.expression) && maps.has(node.expression.text)))) mapped = true;
+      ts.forEachChild(node, dispatch);
+    }
+    collect(ast); dispatch(ast);
+    if (!mapped) fail('Scene code must dispatch by sceneId, scene.id, scene.index, switch/object map, or scene.artAsset; identical hardcoded scenes are not an MV');
+  }
 } catch (error) { fail(error.message); }
 const result = { ok: errors.length === 0 && (!args.includes('--strict') || warnings.length === 0), song: slug, errors, warnings };
 console.log(args.includes('--json') ? JSON.stringify(result) : JSON.stringify(result, null, 2));

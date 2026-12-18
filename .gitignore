@@ -28,3 +28,7 @@ public/audio/*/original*
 
 # Local illustration assets
 public/art/
+
+# Python bytecode
+__pycache__/
+*.pyc

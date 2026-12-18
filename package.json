@@ -31,7 +31,8 @@
     "audit": "node scripts/audit_storyboard.mjs",
     "cover": "node scripts/make_cover.mjs",
     "demo:beat": "python3 scripts/gen_demo_beat.py --song demo_starlight",
-    "demo:render": "python3 scripts/gen_demo_beat.py --song demo_starlight && npx remotion render src/index.ts DemoStarlightMV songs/demo_starlight/renders/demo_starlight_1080p60.mp4 --codec=h264 --pixel-format=yuv420p --crf=16"
+    "demo:render": "python3 scripts/gen_demo_beat.py --song demo_starlight && npx remotion render src/index.ts DemoStarlightMV songs/demo_starlight/renders/demo_starlight_1080p60.mp4 --codec=h264 --pixel-format=yuv420p --crf=16",
+    "verify:render": "node scripts/verify_render.mjs"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.240",
